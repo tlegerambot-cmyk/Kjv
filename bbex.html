@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drama Quiz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=Cairo:wght@400;600;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #0f0f23 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            animation: gradientShift 8s ease infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+        
+        /* ============ ENHANCED AUDIO PLAYER BAR ============ */
+        .audio-bar {
+            position: fixed;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.98), rgba(59, 130, 246, 0.98));
+            backdrop-filter: blur(30px);
+            border-radius: 25px;
+            padding: 14px 30px;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            box-shadow: 0 12px 40px rgba(139, 92, 246, 0.4);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            width: auto;
+        }
+        
+        .audio-bar.expanded {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 700px;
+            padding: 40px;
+            border-radius: 30px;
+            min-width: auto;
+        }
+        
+        /* Music Icon Animation */
+        .audio-icon {
+            font-size: 28px;
+            animation: musicBounce 1.5s ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        
+        .audio-icon span {
+            display: inline-block;
+            animation: musicBounce 1.5s ease-in-out infinite;
+        }
+        
+        .audio-icon span:nth-child(1) { animation-delay: -0.2s; }
+        .audio-icon span:nth-child(2) { animation-delay: -0.1s; }
+        
+        @keyframes musicBounce {
+            0%, 100% { transform: scaleY(0.7); opacity: 0.7; }
+            50% { transform: scaleY(1.2); opacity: 1; }
+        }
+        
+        .audio-info {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 120px;
+        }
+        
+        .audio-title {
+            color: #fff;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .audio-status {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        /* ============ PROGRESS BAR ============ */
+        .progress-bar-container {
+            width: 150px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 2px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            width: 0%;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
+        }
+        
+        /* ============ MUSIC CONTROLS ============ */
+        .audio-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .audio-btn {
+            width: 44px;
+            height: 44px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 700;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            flex-shrink: 0;
+        }
+        
+        .audio-btn:hover {
+            background: rgba(255, 255, 255, 0.35);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.5);
+        }
+        
+        .audio-btn:active {
+            transform: translateY(-1px);
+        }
+        
+        .skip-btn {
+            background: rgba(96, 165, 250, 0.3);
+            border: 1px solid rgba(96, 165, 250, 0.4);
+            font-size: 17px;
+        }
+        
+        .skip-btn:hover {
+            background: rgba(96, 165, 250, 0.5);
+            box-shadow: 0 8px 25px rgba(96, 165, 250, 0.5);
+        }
+        
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border: none;
+            box-shadow: 0 8px 25px rgba(251, 191, 36, 0.4);
+            font-size: 22px;
+        }
+        
+        .play-btn:hover {
+            background: linear-gradient(135deg, #fcd34d, #fbbf24);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(251, 191, 36, 0.6);
+        }
+        
+        .expand-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .expand-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 6px 20px rgba(255, 255, 255, 0.15);
+        }
+        
+        /* ============ EXPANDED PLAYER ============ */
+        .audio-player-expanded {
+            display: none;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .audio-bar.expanded .audio-player-expanded {
+            display: block;
+        }
+        
+        .audio-bar.expanded audio {
+            width: 100%;
+            max-width: 450px;
+            height: 50px;
+            border-radius: 15px;
+            accent-color: #8b5cf6;
+        }
+        
+        .audio-bar.expanded .audio-info {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .audio-bar.expanded .audio-title {
+            font-size: 18px;
+        }
+        
+        .audio-bar.expanded .audio-status {
+            font-size: 13px;
+        }
+        
+        /* ============ CLOSE BUTTON ============ */
+        .close-expand-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: 700;
+            transition: all 0.3s;
+            display: none;
+        }
+        
+        .audio-bar.expanded .close-expand-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-expand-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: rotate(90deg);
+        }
+        
+        /* ============ OVERLAY ============ */
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 999;
+        }
+        
+        .overlay.active {
+            display: block;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .quiz-wrapper {
+            background: linear-gradient(135deg, rgba(30, 20, 60, 0.8), rgba(20, 15, 45, 0.8));
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 
+                0 0 60px rgba(139, 92, 246, 0.2),
+                0 0 30px rgba(59, 130, 246, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(139, 92, 246, 0.3);
+            margin-bottom: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+        
+        .icon-wrapper {
+            display: inline-block;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .main-icon {
+            font-size: 70px;
+            filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.6));
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .student-name {
+            color: #a78bfa;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+            text-align: center;
+            opacity: 0.95;
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+        
+        .title {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa, #a78bfa);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 5s ease infinite;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        
+        @keyframes gradientMove {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .info-banner {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(59, 130, 246, 0.15));
+            border: 2px solid rgba(139, 92, 246, 0.4);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .info-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.03), transparent);
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+        
+        .info-title {
+            color: #a78bfa;
+            font-weight: 700;
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .info-text {
+            color: #cbd5e1;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+        
+        .question-card {
+            background: linear-gradient(145deg, rgba(50, 30, 80, 0.5), rgba(30, 20, 60, 0.5));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            border-radius: 25px;
+            padding: 35px;
+            margin-bottom: 30px;
+            position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa, #a78bfa);
+            background-size: 200% 100%;
+            animation: borderGlow 3s linear infinite;
+            border-radius: 25px 25px 0 0;
+        }
+        
+        @keyframes borderGlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        .question-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 0 20px 60px rgba(139, 92, 246, 0.15);
+        }
+        
+        .q-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 20px rgba(139, 92, 246, 0.3);
+            text-transform: uppercase;
+        }
+        
+        .q-text {
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .options {
+            background: rgba(20, 10, 40, 0.6);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .option {
+            color: #cbd5e1;
+            font-size: 16px;
+            padding: 12px 0;
+            line-height: 1.7;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+            transition: all 0.3s;
+        }
+        
+        .option:last-child {
+            border-bottom: none;
+        }
+        
+        .option:hover {
+            color: #a78bfa;
+            transform: translateX(5px);
+        }
+        
+        .option strong {
+            color: #60a5fa;
+            font-size: 18px;
+            margin-right: 12px;
+            display: inline-block;
+            min-width: 30px;
+        }
+        
+        .answer-input {
+            width: 100%;
+            padding: 20px;
+            background: rgba(10, 5, 30, 0.7);
+            border: 3px solid rgba(139, 92, 246, 0.3);
+            border-radius: 15px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #a78bfa;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .answer-input:focus {
+            outline: none;
+            border-color: rgba(139, 92, 246, 0.8);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.3);
+            background: rgba(10, 5, 30, 0.95);
+        }
+        
+        .answer-input::placeholder {
+            color: rgba(139, 92, 246, 0.3);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .submit-btn {
+            flex: 1;
+            padding: 20px 40px;
+            background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(139, 92, 246, 0.6);
+        }
+        
+        .submit-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .reset-btn {
+            flex: 1;
+            padding: 20px 40px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+            color: #a78bfa;
+            border: 2px solid rgba(139, 92, 246, 0.5);
+            border-radius: 15px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .reset-btn:hover {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(59, 130, 246, 0.3));
+            border-color: rgba(139, 92, 246, 0.8);
+            box-shadow: 0 5px 20px rgba(139, 92, 246, 0.3);
+        }
+        
+        #loader {
+            display: none;
+            text-align: center;
+            margin: 30px 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(139, 92, 246, 0.2);
+            border-top: 4px solid #a78bfa;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        #results {
+            display: none;
+            background: linear-gradient(135deg, rgba(30, 20, 60, 0.8), rgba(20, 15, 45, 0.8));
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 
+                0 0 60px rgba(139, 92, 246, 0.2),
+                0 0 30px rgba(59, 130, 246, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 1.5px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .results-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+            border: 3px solid rgba(139, 92, 246, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 0 40px rgba(139, 92, 246, 0.3);
+            animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0); }
+            to { transform: scale(1); }
+        }
+        
+        #score {
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .results-title {
+            color: #a78bfa;
+            font-size: 32px;
+            font-weight: 900;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .result-item {
+            background: linear-gradient(145deg, rgba(50, 30, 80, 0.5), rgba(30, 20, 60, 0.5));
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .result-item.correct {
+            border-color: rgba(74, 222, 128, 0.4);
+        }
+        
+        .result-item.wrong {
+            border-color: rgba(248, 113, 113, 0.4);
+        }
+        
+        .result-item:hover {
+            transform: translateX(5px);
+        }
+        
+        @media (max-width: 768px) {
+            .audio-bar {
+                top: 10px;
+                width: calc(100% - 20px);
+                padding: 10px 15px;
+                gap: 10px;
+            }
+            
+            .audio-info {
+                min-width: auto;
+                display: none;
+            }
+            
+            .progress-bar-container {
+                display: none;
+            }
+            
+            .quiz-wrapper {
+                padding: 30px;
+            }
+            
+            .title {
+                font-size: 32px;
+            }
+            
+            .q-text {
+                font-size: 16px;
+            }
+            
+            .answer-input {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Enhanced Audio Player Bar -->
+    <div class="audio-bar" id="audioBar">
+        <button class="close-expand-btn" id="closeExpandBtn" onclick="closeExpanded()">✕</button>
+        
+        <div class="audio-icon">
+            <span>♫</span><span>♪</span>
+        </div>
+        
+        <div class="audio-info">
+            <div class="audio-title" id="songTitle">Music</div>
+            <div class="audio-status" id="audioStatus">Loading...</div>
+        </div>
+        
+        <div class="progress-bar-container" id="progressBar" onclick="seekAudio(event)">
+            <div class="progress-bar" id="progressFill"></div>
+        </div>
+        
+        <div class="audio-player-expanded">
+            <audio id="audioPlayer" controls>
+                Your browser does not support the audio tag.
+            </audio>
+        </div>
+        
+        <div class="audio-controls">
+            <button class="audio-btn skip-btn" onclick="previousSong()" title="Previous">⏮</button>
+            <button class="audio-btn play-btn" id="playPauseBtn" onclick="togglePlayPause()" title="Play/Pause">▶</button>
+            <button class="audio-btn skip-btn" onclick="nextSong()" title="Next">⏭</button>
+            <button class="audio-btn expand-btn" onclick="expandAudio()" title="Expand">⛶</button>
+        </div>
+    </div>
+    
+    <div class="overlay" id="overlay" onclick="closeExpanded()"></div>
+
+    <div class="container">
+        <div class="quiz-wrapper">
+            <div class="header">
+                <div class="icon-wrapper">
+                    <div class="main-icon">🎬</div>
+                </div>
+                <p class="student-name">أهلا بك في اختبار الدراما</p>
+                <div class="title">Drama Quiz</div>
+            </div>
+
+            <div class="info-banner">
+                <div class="info-title">📋 تعليمات الاختبار</div>
+                <div class="info-text">
+                    اختر الإجابة الصحيحة لكل سؤال. الاختبار يتكون من 30 سؤال حول مسرحية "Riders to the Sea". اقرأ كل سؤال بعناية وأجب بصدق.
+                </div>
+            </div>
+
+            <div id="quiz"></div>
+
+            <div class="button-group">
+                <button class="submit-btn" id="submit">Submit Quiz</button>
+                <button class="reset-btn" onclick="location.reload()">Reset</button>
+            </div>
+        </div>
+
+        <div id="loader">
+            <div class="spinner"></div>
+            <p style="color: #a78bfa; margin-top: 20px; font-weight: 600;">جاري تقييم الإجابات...</p>
+        </div>
+
+        <div id="results">
+            <div class="results-header">
+                <div class="score-circle">
+                    <div id="score"></div>
+                </div>
+                <div class="results-title">تم تقييم الاختبار!</div>
+            </div>
+            <div id="details"></div>
+        </div>
+    </div>
+
+    <script>
+        const audioPlayer = document.getElementById('audioPlayer');
+        const audioBar = document.getElementById('audioBar');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const audioStatus = document.getElementById('audioStatus');
+        const songTitle = document.getElementById('songTitle');
+        const overlay = document.getElementById('overlay');
+        const progressFill = document.getElementById('progressFill');
+        const progressBar = document.getElementById('progressBar');
+        
+        // الموسيقى المتاحة
+        const availableSongs = [
+            'a1.mp3', 'a2.mp3', 'a3.mp3', 'a4.mp3', 'a5.mp3',
+            'a6.mp3', 'a7.mp3', 'a8.mp3', 'a9.mp3', 'a10.mp3'
+        ];
+        
+        let currentPlaylist = [];
+        let currentSongIndex = 0;
+        let songsLoaded = 0;
+        
+        // دالة للتحقق من وجود الموسيقى
+        function checkAndLoadSongs() {
+            currentPlaylist = [];
+            songsLoaded = 0;
+            
+            availableSongs.forEach((song, index) => {
+                const audio = new Audio(song);
+                audio.addEventListener('canplay', function() {
+                    if (!currentPlaylist.includes(song)) {
+                        currentPlaylist.push(song);
+                    }
+                    songsLoaded++;
+                    if (songsLoaded === availableSongs.length) {
+                        finishLoadingSongs();
+                    }
+                }, { once: true });
+                
+                audio.addEventListener('error', function() {
+                    songsLoaded++;
+                    if (songsLoaded === availableSongs.length) {
+                        finishLoadingSongs();
+                    }
+                }, { once: true });
+                
+                // ابدأ التحميل
+                audio.src = song;
+                audio.load();
+            });
+        }
+        
+        function finishLoadingSongs() {
+            if (currentPlaylist.length > 0) {
+                shufflePlaylist();
+                playNextSong();
+            } else {
+                audioStatus.textContent = 'لم يتم العثور على ملفات موسيقى';
+                setTimeout(tryLoadAgain, 2000);
+            }
+        }
+        
+        function tryLoadAgain() {
+            if (currentPlaylist.length === 0) {
+                currentPlaylist = availableSongs.slice();
+                shufflePlaylist();
+                playNextSong();
+            }
+        }
+        
+        // دالة لخلط الموسيقى عشوائياً
+        function shufflePlaylist() {
+            for (let i = currentPlaylist.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentPlaylist[i], currentPlaylist[j]] = [currentPlaylist[j], currentPlaylist[i]];
+            }
+        }
+        
+        // دالة لتشغيل الأغنية التالية
+        function playNextSong() {
+            if (currentPlaylist.length === 0) return;
+            
+            if (currentSongIndex >= currentPlaylist.length) {
+                currentSongIndex = 0;
+                shufflePlaylist();
+            }
+            
+            const currentSong = currentPlaylist[currentSongIndex];
+            audioPlayer.src = currentSong;
+            songTitle.textContent = currentSong.replace('.mp3', '').toUpperCase();
+            audioStatus.textContent = `Playing (${currentSongIndex + 1}/${currentPlaylist.length})`;
+            audioPlayer.play();
+            playPauseBtn.textContent = '⏸';
+        }
+        
+        function nextSong() {
+            currentSongIndex++;
+            playNextSong();
+        }
+        
+        function previousSong() {
+            currentSongIndex--;
+            if (currentSongIndex < 0) {
+                currentSongIndex = currentPlaylist.length - 1;
+            }
+            playNextSong();
+        }
+        
+        function togglePlayPause() {
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+                playPauseBtn.textContent = '⏸';
+                audioStatus.textContent = 'Playing...';
+            } else {
+                audioPlayer.pause();
+                playPauseBtn.textContent = '▶';
+                audioStatus.textContent = 'Paused';
+            }
+        }
+        
+        function expandAudio() {
+            audioBar.classList.add('expanded');
+            overlay.classList.add('active');
+        }
+        
+        function closeExpanded() {
+            audioBar.classList.remove('expanded');
+            overlay.classList.remove('active');
+        }
+        
+        function seekAudio(event) {
+            const rect = progressBar.getBoundingClientRect();
+            const percent = (event.clientX - rect.left) / rect.width;
+            audioPlayer.currentTime = percent * audioPlayer.duration;
+        }
+        
+        // تحديث شريط التقدم
+        audioPlayer.addEventListener('timeupdate', function() {
+            if (audioPlayer.duration) {
+                const percent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+                progressFill.style.width = percent + '%';
+            }
+        });
+        
+        // عند انتهاء الأغنية
+        audioPlayer.addEventListener('ended', function() {
+            currentSongIndex++;
+            playNextSong();
+        });
+        
+        // تحديث حالة التشغيل
+        audioPlayer.addEventListener('play', function() {
+            playPauseBtn.textContent = '⏸';
+            audioStatus.textContent = `Playing (${currentSongIndex + 1}/${currentPlaylist.length})`;
+        });
+        
+        audioPlayer.addEventListener('pause', function() {
+            playPauseBtn.textContent = '▶';
+            audioStatus.textContent = 'Paused';
+        });
+        
+        // ابدأ بفحص وتحميل الموسيقى
+        checkAndLoadSongs();
+
+        const quizData = [
+            {
+                id: 1,
+                question: "What is the name of the play?",
+                options: {
+                    A: "Riders to the Sea",
+                    B: "The Sea and the Storm",
+                    C: "Bartley's Journey",
+                    D: "The Lost Fishermen"
+                },
+                answer: "A"
+            },
+            {
+                id: 2,
+                question: "Who is the author of the play?",
+                options: {
+                    A: "Oscar Wilde",
+                    B: "John Millington Synge",
+                    C: "William Butler Yeats",
+                    D: "George Bernard Shaw"
+                },
+                answer: "B"
+            },
+            {
+                id: 3,
+                question: "Where is the play set?",
+                options: {
+                    A: "On the coast of England",
+                    B: "On the islands of the west coast of Ireland",
+                    C: "In a small village in Scotland",
+                    D: "In Dublin, Ireland"
+                },
+                answer: "B"
+            },
+            {
+                id: 4,
+                question: "What is the main setting of the play?",
+                options: {
+                    A: "A fishing boat",
+                    B: "A lighthouse",
+                    C: "A cottage on an island",
+                    D: "A harbor"
+                },
+                answer: "C"
+            },
+            {
+                id: 5,
+                question: "How many sons does the mother have?",
+                options: {
+                    A: "Two",
+                    B: "Three",
+                    C: "Four",
+                    D: "Five"
+                },
+                answer: "B"
+            },
+            {
+                id: 6,
+                question: "What happened to Michael?",
+                options: {
+                    A: "He became a priest",
+                    B: "He drowned in the sea",
+                    C: "He moved to America",
+                    D: "He married a girl from the village"
+                },
+                answer: "B"
+            },
+            {
+                id: 7,
+                question: "What is Bartley going to do at the beginning of the play?",
+                options: {
+                    A: "Go to school",
+                    B: "Sell horses at the fair",
+                    C: "Fish in the sea",
+                    D: "Visit his brother"
+                },
+                answer: "B"
+            },
+            {
+                id: 8,
+                question: "Why does the mother oppose Bartley going to the fair?",
+                options: {
+                    A: "She wants him to help her at home",
+                    B: "She is worried about the bad weather",
+                    C: "She thinks the horses are sick",
+                    D: "She wants him to go to school"
+                },
+                answer: "B"
+            },
+            {
+                id: 9,
+                question: "What does the mother forget to give Bartley?",
+                options: {
+                    A: "Money",
+                    B: "A blessing",
+                    C: "Bread",
+                    D: "A coat"
+                },
+                answer: "B"
+            },
+            {
+                id: 10,
+                question: "What is the significance of the rope?",
+                options: {
+                    A: "It ties the horses",
+                    B: "It is used for fishing",
+                    C: "It eventually carries Bartley's dead body",
+                    D: "It repairs the boat"
+                },
+                answer: "C"
+            },
+            {
+                id: 11,
+                question: "What are the two daughters' names?",
+                options: {
+                    A: "Mary and Nora",
+                    B: "Catherine and Anne",
+                    C: "Elizabeth and Jane",
+                    D: "Sarah and Ruth"
+                },
+                answer: "A"
+            },
+            {
+                id: 12,
+                question: "What does the priest come to the house for?",
+                options: {
+                    A: "To baptize the baby",
+                    B: "To pray for the souls of the dead",
+                    C: "To marry someone",
+                    D: "To give advice"
+                },
+                answer: "B"
+            },
+            {
+                id: 13,
+                question: "What is found in Michael's clothes?",
+                options: {
+                    A: "Money",
+                    B: "Letters",
+                    C: "Stocking",
+                    D: "Keys"
+                },
+                answer: "C"
+            },
+            {
+                id: 14,
+                question: "Why does finding the stocking prove that Michael is dead?",
+                options: {
+                    A: "It is expensive",
+                    B: "The mother recognizes it as hers",
+                    C: "It is torn",
+                    D: "It is foreign"
+                },
+                answer: "B"
+            },
+            {
+                id: 15,
+                question: "How does the mother finally accept her fate?",
+                options: {
+                    A: "She leaves the island",
+                    B: "She becomes a nun",
+                    C: "She accepts that all her sons are dead",
+                    D: "She marries again"
+                },
+                answer: "C"
+            },
+            {
+                id: 16,
+                question: "What is Bartley wearing when he leaves?",
+                options: {
+                    A: "A new suit",
+                    B: "His father's shirt",
+                    C: "His brother Michael's shirt",
+                    D: "A borrowed coat"
+                },
+                answer: "C"
+            },
+            {
+                id: 17,
+                question: "What does the mother see in her vision?",
+                options: {
+                    A: "Michael and Bartley riding horses",
+                    B: "Two fishermen",
+                    C: "Michael and Bartley riding horses",
+                    D: "Two fishermen"
+                },
+                answer: "C"
+            },
+            {
+                id: 18,
+                question: "What did the vision make the mother realize?",
+                options: {
+                    A: "She would be rich",
+                    B: "Her sons would return",
+                    C: "She had lost her sons forever",
+                    D: "Bartley would stay"
+                },
+                answer: "C"
+            },
+            {
+                id: 19,
+                question: "Why did the mother accept the idea of her son's death?",
+                options: {
+                    A: "She was tired of life",
+                    B: "She was a religious woman",
+                    C: "She wanted to be alone",
+                    D: "She was angry"
+                },
+                answer: "B"
+            },
+            {
+                id: 20,
+                question: "What helped the mother accept death?",
+                options: {
+                    A: "Wealth",
+                    B: "Fear",
+                    C: "Patience and faith in God",
+                    D: "Advice from the priest"
+                },
+                answer: "C"
+            },
+            {
+                id: 21,
+                question: "What does the bad weather symbolize in the play?",
+                options: {
+                    A: "Happiness and peace",
+                    B: "The beauty of nature",
+                    C: "Danger and tragedy",
+                    D: "A good fishing season"
+                },
+                answer: "C"
+            },
+            {
+                id: 22,
+                question: "What do the roaring sea waves represent?",
+                options: {
+                    A: "Calm life on the island",
+                    B: "The power of the sea",
+                    C: "The villagers' happiness",
+                    D: "Safety for fishermen"
+                },
+                answer: "B"
+            },
+            {
+                id: 23,
+                question: "What does the burnt cake symbolize?",
+                options: {
+                    A: "A successful family life",
+                    B: "Celebration and joy",
+                    C: "Failure and misfortune",
+                    D: "Wealth and prosperity"
+                },
+                answer: "C"
+            },
+            {
+                id: 24,
+                question: "What was the rope Bartley wanted to use originally?",
+                options: {
+                    A: "For tying the horses",
+                    B: "For fishing",
+                    C: "For carrying goods",
+                    D: "As a holder"
+                },
+                answer: "D"
+            },
+            {
+                id: 25,
+                question: "What did the rope eventually symbolize?",
+                options: {
+                    A: "Hope and survival",
+                    B: "Bartley's journey",
+                    C: "Carrying Bartley's dead body",
+                    D: "Protection from the sea"
+                },
+                answer: "C"
+            },
+            {
+                id: 26,
+                question: "What do the boards in the play symbolize?",
+                options: {
+                    A: "Repairing the house",
+                    B: "Building a boat",
+                    C: "Making Bartley's coffin",
+                    D: "Selling wood"
+                },
+                answer: "C"
+            },
+            {
+                id: 27,
+                question: "What is the symbolism of Bartley wearing Michael's shirt?",
+                options: {
+                    A: "Love for his brother",
+                    B: "Poverty",
+                    C: "He will join his brother in death",
+                    D: "He had no clothes"
+                },
+                answer: "C"
+            },
+            {
+                id: 28,
+                question: "What does the mother's vision symbolize?",
+                options: {
+                    A: "Her imagination",
+                    B: "Her happiness",
+                    C: "Evidence of Bartley's death",
+                    D: "Hope for the future"
+                },
+                answer: "C"
+            },
+            {
+                id: 29,
+                question: "Why couldn't the mother bless her two sons in her vision?",
+                options: {
+                    A: "She was angry",
+                    B: "They were far away",
+                    C: "They were already dead",
+                    D: "She was sick"
+                },
+                answer: "C"
+            },
+            {
+                id: 30,
+                question: "What do the drops of water symbolize in the play?",
+                options: {
+                    A: "Rain and life",
+                    B: "Tears of the mother",
+                    C: "The power of the sea to kill fishermen",
+                    D: "Cleanliness"
+                },
+                answer: "C"
+            }
+        ];
+
+        // Generate quiz HTML
+        const quizContainer = document.getElementById('quiz');
+        let quizHTML = '';
+        
+        quizData.forEach((q, index) => {
+            quizHTML += `
+                <div class="question-card">
+                    <div class="q-badge">Question ${q.id}</div>
+                    <div class="q-text">${q.question}</div>
+                    <div class="options">
+                        ${Object.entries(q.options).map(([key, value]) => 
+                            `<div class="option"><strong>${key}.</strong> ${value}</div>`
+                        ).join('')}
+                    </div>
+                    <input type="text" class="answer-input" id="q${q.id}" placeholder="A, B, C or D" maxlength="1">
+                </div>
+            `;
+        });
+        
+        quizContainer.innerHTML = quizHTML;
+
+        // Handle input validation
+        document.querySelectorAll('.answer-input').forEach(input => {
+            input.oninput = e => e.target.value = e.target.value.toUpperCase().replace(/[^ABCD]/g, '');
+        });
+        
+        // Handle submit
+        document.getElementById('submit').onclick = () => {
+            const userAnswers = {};
+            let allAnswered = true;
+            
+            quizData.forEach(q => {
+                const answer = document.getElementById(`q${q.id}`).value.trim();
+                if (!answer) {
+                    allAnswered = false;
+                }
+                userAnswers[`q${q.id}`] = answer;
+            });
+            
+            if (!allAnswered) {
+                alert('⚠️ Please answer all questions');
+                return;
+            }
+            
+            document.getElementById('submit').disabled = true;
+            document.getElementById('loader').style.display = 'block';
+            
+            setTimeout(() => {
+                let score = 0;
+                let html = '';
+                
+                quizData.forEach(q => {
+                    const userAnswer = userAnswers[`q${q.id}`];
+                    const isCorrect = userAnswer === q.answer;
+                    if (isCorrect) score++;
+                    
+                    html += `
+                        <div class="result-item ${isCorrect ? 'correct' : 'wrong'}">
+                            <div style="font-weight:700; color:#fff; margin-bottom:10px; font-size:17px;">
+                                ${isCorrect ? '✅' : '❌'} السؤال ${q.id}: ${q.question}
+                            </div>
+                            <div style="color:${isCorrect ? '#4ade80' : '#f87171'}; font-weight:600; margin-top:12px; font-size:16px;">
+                                ${isCorrect ? '✓' : '✗'} إجابتك: ${userAnswer} - ${q.options[userAnswer] || 'غير محدد'}
+                            </div>
+                            ${!isCorrect ? `<div style="color:#4ade80; font-weight:600; margin-top:10px; font-size:16px;">
+                                ✓ الإجابة الصحيحة: ${q.answer} - ${q.options[q.answer]}
+                            </div>` : ''}
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('score').textContent = `${score}/30`;
+                document.getElementById('details').innerHTML = html;
+                document.getElementById('results').style.display = 'block';
+                
+                document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            }, 2000);
+        };
+    </script>
+</body>
+</html>
